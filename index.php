@@ -8,7 +8,6 @@ include 'db.php';
 <head>
     <meta charset="UTF-8">
     <title>Amador Online Store</title>
-
     <link rel="stylesheet" href="estilos.css">
 
     <style>
@@ -62,6 +61,8 @@ include 'db.php';
             display: flex;
             list-style: none;
             gap: 28px;
+            padding: 0;
+            margin: 0;
         }
 
         .nav-links a {
@@ -79,6 +80,19 @@ include 'db.php';
             color: white;
         }
 
+        /* BOTÓN PANEL ADMIN */
+        .admin-btn {
+            background: #111;
+            color: white !important;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: .25s;
+        }
+        .admin-btn:hover {
+            background: #333;
+        }
+
         /* HERO */
         .hero {
             background: linear-gradient(135deg, #000, #222);
@@ -86,11 +100,10 @@ include 'db.php';
             padding: 60px 30px;
             text-align: center;
         }
-
         .hero h1 { font-size: 48px; }
         .hero p { font-size: 20px; opacity: .8; }
 
-        /* PRODUCTOS */
+        /* PRODUCTOS GRID */
         .productos {
             max-width: 1100px;
             margin: 50px auto;
@@ -143,9 +156,10 @@ include 'db.php';
 
 <body>
 
+<!-- ALERTA GLOBAL -->
 <div id="alerta-global"></div>
 
-<!-- NAV -->
+<!-- NAVBAR -->
 <nav class="navbar">
     <div class="nav-content">
         <ul class="nav-links">
@@ -154,8 +168,15 @@ include 'db.php';
             <li><a href="carrito.php">Carrito 🛒</a></li>
             <li><a href="mis_ordenes.php">Mis pedidos 📦</a></li>
 
+            <!-- SOLO ADMIN -->
+            <?php if(isset($_SESSION['user_rol']) && $_SESSION['user_rol'] === 'admin'): ?>
+                <li><a href="admin_dashboard.php" class="admin-btn">⬅️ Panel Admin</a></li>
+            <?php endif; ?>
+
+            <!-- LOGIN / PERFIL -->
             <?php if(isset($_SESSION['user_id'])): ?>
                 <li><a href="perfil.php">Perfil 👤</a></li>
+                <li><a href="logout.php?logout=1" style="color:#d00; font-weight:600;">Cerrar sesión ⛔</a></li>
             <?php else: ?>
                 <li><a href="login.php">Ingresar</a></li>
             <?php endif; ?>
@@ -172,8 +193,7 @@ include 'db.php';
         value="<?= $_GET['buscar'] ?? '' ?>"
         style="padding:12px; width:260px; border-radius:10px; border:1px solid #ccc;"
     >
-    <button 
-        style="padding:12px 18px; background:black; color:white; border:none; border-radius:10px; cursor:pointer;">
+    <button style="padding:12px 18px; background:black; color:white; border:none; border-radius:10px; cursor:pointer;">
         Buscar
     </button>
 </form>
@@ -186,9 +206,7 @@ include 'db.php';
 
 <!-- PRODUCTOS -->
 <div class="productos">
-
 <?php
-// --- FILTRO DE BUSQUEDA ---
 $condicion = "";
 if (!empty($_GET['buscar'])) {
     $busqueda = $conexion->real_escape_string($_GET['buscar']);
@@ -208,11 +226,9 @@ while ($fila = $consulta->fetch_assoc()):
         $uid = $_SESSION['user_id'];
         $pid = $fila['id'];
         $check = $conexion->query("SELECT * FROM wishlist WHERE usuario_id=$uid AND producto_id=$pid");
-
         if ($check->num_rows > 0) $isFav = true;
     }
 ?>
-
     <div class="producto">
         <button class="fav-btn <?= $isFav ? 'active' : '' ?>" data-id="<?= $fila['id'] ?>">❤️</button>
 
@@ -228,14 +244,13 @@ while ($fila = $consulta->fetch_assoc()):
 </div>
 
 <script>
+// --- WISHLIST ---
 document.querySelectorAll('.fav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-        let id = btn.dataset.id;
-
         fetch("wishlist_toggle.php", {
             method: "POST",
             headers: {"Content-Type": "application/x-www-form-urlencoded"},
-            body: "producto_id=" + id
+            body: "producto_id=" + btn.dataset.id
         })
         .then(res => res.text())
         .then(r => {
@@ -250,6 +265,7 @@ document.querySelectorAll('.fav-btn').forEach(btn => {
     });
 });
 
+// --- ALERTAS GLOBALES ---
 function mostrarAlerta(msg) {
     const alerta = document.getElementById("alerta-global");
     alerta.innerText = msg;
@@ -258,9 +274,12 @@ function mostrarAlerta(msg) {
 }
 
 const url = new URL(window.location.href);
-if (url.searchParams.get("msg") === "added") {
+
+if (url.searchParams.get("msg") === "added")
     mostrarAlerta("Producto añadido al carrito");
-}
+
+if (url.searchParams.get("logout") === "1")
+    mostrarAlerta("Sesión cerrada correctamente");
 </script>
 
 </body>

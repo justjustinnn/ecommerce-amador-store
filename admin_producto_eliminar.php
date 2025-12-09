@@ -1,26 +1,34 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 include 'db.php';
-// include 'proteger_admin.php';
 
 if (!isset($_GET['id'])) {
-    header("Location: admin_dashboard.php");
+    header("Location: admin_productos.php");
     exit();
 }
 
-$id = (int) $_GET['id'];
+$id = intval($_GET['id']);
 
+// 1️⃣ ELIMINAR EN WISHLIST PRIMERO
+$conexion->query("DELETE FROM wishlist WHERE producto_id = $id");
+
+// 2️⃣ OBTENER IMAGEN
 $res = $conexion->query("SELECT imagen FROM productos WHERE id = $id");
 if ($res && $res->num_rows > 0) {
     $row = $res->fetch_assoc();
-    // eliminar imagen física (opcional)
-    if (!empty($row['imagen']) && file_exists('img/' . $row['imagen'])) {
-        @unlink('img/' . $row['imagen']);
+    $ruta = 'img/' . $row['imagen'];
+
+    if (!empty($row['imagen']) && file_exists($ruta)) {
+        unlink($ruta);
     }
 }
 
-// eliminar producto
+// 3️⃣ ELIMINAR PRODUCTO
 $conexion->query("DELETE FROM productos WHERE id = $id");
 
-header("Location: admin_dashboard.php?deleted=1");
+// 4️⃣ REDIRIGIR
+header("Location: admin_productos.php?deleted=1");
 exit();

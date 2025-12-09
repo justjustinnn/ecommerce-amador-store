@@ -46,14 +46,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $metodo = $_POST['metodo'];
 
     // Guardar ORDEN PRINCIPAL
-    $stmt = $conexion->prepare("
-        INSERT INTO ordenes (nombre, telefono, direccion, metodo_pago, total) 
-        VALUES (?, ?, ?, ?, ?)
-    ");
-    $stmt->bind_param("ssssd", $nombre, $telefono, $direccion, $metodo, $total);
-    $stmt->execute();
+ $usuario_id = $_SESSION['user_id'];
 
-    $orden_id = $stmt->insert_id;
+$stmt = $conexion->prepare("
+    INSERT INTO ordenes (usuario_id, nombre, telefono, direccion, metodo_pago, total) 
+    VALUES (?, ?, ?, ?, ?, ?)
+");
+$stmt->bind_param("issssd", $usuario_id, $nombre, $telefono, $direccion, $metodo, $total);
+$stmt->execute();
+
+$orden_id = $stmt->insert_id;
+
 
     // Guardar cada producto en orden_detalle
     foreach ($items as $item) {

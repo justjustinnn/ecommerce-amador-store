@@ -89,6 +89,23 @@ $productos = $conexion->query("SELECT * FROM productos ORDER BY id DESC");
 <body>
 
 <h1>Gestión de productos 🛒</h1>
+<div style="text-align:center; margin-bottom:20px;">
+    <a href="admin_dashboard.php" 
+       style="
+           background:#111;
+           color:white;
+           padding:10px 18px;
+           border-radius:8px;
+           text-decoration:none;
+           font-weight:500;
+           display:inline-block;
+           transition:.2s;
+       "
+       onmouseover="this.style.background='#333'"
+       onmouseout="this.style.background='#111'">
+        ← Volver al panel de administrador
+    </a>
+</div>
 
 <div class="top-bar">
     <!-- ARCHIVO CORRECTO PARA AGREGAR -->
